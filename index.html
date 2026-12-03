@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="8年級英文閱讀" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>8年級英文互動閱讀教學平台 | Step Into Target Reading (Units 1–50)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent-teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --strategy-bg: #eef2ff;
+      --strategy-border: #818cf8;
+      --strategy-text: #3730a3;
+      --skill-bg: #fffbeb;
+      --skill-border: #f59e0b;
+      --skill-text: #92400e;
+      --correct-bg: #ecfdf5;
+      --correct-border: #10b981;
+      --correct-text: #065f46;
+      --wrong-bg: #fff1f2;
+      --wrong-border: #f43f5e;
+      --wrong-text: #9f1239;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+      --reading-font-size: 1.12rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    button, select, input {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0d9488 100%);
+      color: #fff;
+      padding: 10px 18px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      font-size: 1.65rem;
+      background: rgba(255, 255, 255, 0.16);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      opacity: 0.88;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .tab-btn.active {
+      background: #fff;
+      color: #1e3a8a;
+      border-color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .topbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-chip {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tool-chip:hover { background: rgba(255,255,255,0.28); }
+
+    /* Main Shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+
+    .app-shell.sidebar-collapsed {
+      grid-template-columns: 0 1fr;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      height: calc(100vh - 64px);
+      position: sticky;
+      top: 64px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.2s ease;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar {
+      width: 0;
+      border-right: none;
+    }
+
+    .sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-box:focus { border-color: var(--primary); }
+
+    .group-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .group-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .group-pill:hover, .group-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .unit-list {
+      overflow-y: auto;
+      padding: 8px;
+      flex: 1;
+    }
+
+    .unit-group-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 8px 8px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .unit-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 3px;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .unit-item:hover {
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    .unit-item.active {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+    }
+
+    .unit-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .unit-item.active .unit-num {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .unit-item.completed .unit-num {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .unit-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .unit-title-en {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unit-title-zh {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Workspace */
+    .main-area {
+      padding: 20px 26px 48px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Unit Header Bar */
+    .unit-header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .unit-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .unit-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .badge-unit {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-cat {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .unit-main-title {
+      margin: 0;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .unit-sub-title {
+      margin: 3px 0 0;
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .unit-nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .unit-select {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      max-width: 240px;
+    }
+
+    /* Speech & Teaching Toolbar */
+    .speech-toolbar {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-teal {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #fff;
+    }
+    .btn-teal:hover:not(:disabled) {
+      background: #0f766e;
+      border-color: #0f766e;
+    }
+
+    .btn-amber {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .btn-amber:hover { background: #fde68a; }
+
+    .btn-indigo {
+      background: #e0e7ff;
+      border-color: #6366f1;
+      color: #3730a3;
+    }
+    .btn-indigo:hover { background: #c7d2fe; }
+
+    .btn-emerald {
+      background: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    .btn-emerald:hover { background: #a7f3d0; }
+
+    .btn-danger {
+      background: #ffe4e6;
+      border-color: #f43f5e;
+      color: #9f1239;
+    }
+
+    .btn.is-active {
+      box-shadow: inset 0 0 0 2px currentColor;
+    }
+
+    .tts-select {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      font-size: 0.84rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      max-width: 210px;
+    }
+
+    .speaking-status {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--teal-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+    }
+    .speaking-status.visible { display: inline-flex; }
+
+    /* Workspace Split Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .content-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .panel-heading {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Reading Paragraphs */
+    .paragraph-block {
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+      transition: all 0.2s ease;
+    }
+
+    .paragraph-block.speaking {
+      background: #ecfeff;
+      border-color: #06b6d4;
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
+    }
+
+    .para-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .para-speak-btn {
+      flex-shrink: 0;
+      margin-top: 3px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .para-speak-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .para-en {
+      font-family: Georgia, "Times New Roman", "Segoe UI", serif;
+      font-size: var(--reading-font-size);
+      line-height: 1.72;
+      color: #0f172a;
+      white-space: pre-line;
+      flex: 1;
+    }
+
+    .para-zh {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: calc(var(--reading-font-size) * 0.84);
+      color: #475569;
+      white-space: pre-line;
+      display: none;
+    }
+    .para-zh.visible { display: block; }
+
+    /* Vocabulary Box */
+    .vocab-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .vocab-label {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .vocab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .vocab-chip:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .vocab-word { font-weight: 800; color: var(--primary-hover); }
+    .vocab-pos { font-style: italic; color: var(--text-muted); font-size: 0.8rem; }
+    .vocab-zh { color: var(--text); font-weight: 600; }
+
+    /* Original Book Images Box */
+    .book-images-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: none;
+    }
+    .book-images-box.visible { display: block; }
+
+    .book-images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .book-thumb-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: zoom-in;
+    }
+    .book-thumb-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .zoom-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* Questions Section */
+    .question-card {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.answered-correct {
+      border-color: var(--correct-border);
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .q-stem-wrap { flex: 1; }
+
+    .q-stem {
+      font-size: calc(var(--reading-font-size) * 0.96);
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .q-stem-zh {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: none;
+    }
+    .q-stem-zh.visible { display: block; }
+
+    .q-speak-btn {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: var(--surface-alt);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .q-speak-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .img-question-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .img-question-banner:hover { background: #e0f2fe; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: calc(var(--reading-font-size) * 0.9);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+    .option-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .opt-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.84rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .option-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .option-btn.selected .opt-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .option-btn.reveal-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 700;
+    }
+    .option-btn.reveal-correct .opt-letter {
+      background: var(--correct-border);
+      color: #fff;
+    }
+
+    .option-btn.reveal-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+    .option-btn.reveal-wrong .opt-letter {
+      background: var(--wrong-border);
+      color: #fff;
+    }
+
+    /* Per-Question Action Row: Answer + Strategy + Skill Buttons */
+    .q-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    /* Revealable Boxes below Question */
+    .reveal-box {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      display: none;
+      animation: fadeSlide 0.18s ease;
+    }
+    .reveal-box.visible { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .answer-box {
+      background: var(--correct-bg);
+      border-left: 4px solid var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 700;
+    }
+
+    .strategy-box {
+      background: var(--strategy-bg);
+      border-left: 4px solid var(--strategy-border);
+      color: var(--strategy-text);
+    }
+
+    .skill-box {
+      background: var(--skill-bg);
+      border-left: 4px solid var(--skill-border);
+      color: var(--skill-text);
+    }
+
+    .box-tag {
+      display: inline-block;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    /* Bottom Sequential Footer */
+    .unit-footer-nav {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+    }
+
+    /* Other Views (Strategies & Review Tests) */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .strategy-gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .strategy-gallery-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: #1e3a8a;
+    }
+    .strategy-gallery-card p {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .strategy-gallery-card img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+
+    .test-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    /* Lightbox Modal */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox-modal.open { display: flex; }
+    .lightbox-inner {
+      position: relative;
+      max-width: 95vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .lightbox-inner img {
+      max-width: 92vw;
+      max-height: 84vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      background: #fff;
+    }
+    .lightbox-caption {
+      color: #e2e8f0;
+      margin-top: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #ef4444;
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-shell {
+        grid-template-columns: 250px 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .topbar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .brand-title { font-size: 0.98rem; }
+      .brand-sub { font-size: 0.72rem; }
+      .nav-tabs {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .tab-btn {
+        white-space: nowrap;
+        padding: 7px 12px;
+        font-size: 0.84rem;
+      }
+      .topbar-tools {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .tool-chip { min-height: 36px; }
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        max-height: 340px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .app-shell.sidebar-collapsed .sidebar {
+        display: none;
+      }
+      .main-area {
+        padding: 12px 10px 36px;
+      }
+      .unit-header-card, .panel-card {
+        padding: 14px;
+      }
+      .unit-main-title { font-size: 1.35rem; }
+      .unit-nav-controls {
+        width: 100%;
+      }
+      .unit-select {
+        flex: 1;
+        min-width: 160px;
+        max-width: 100%;
+        min-height: 44px;
+      }
+      .btn, .option-btn {
+        min-height: 44px;
+      }
+      .btn-sm {
+        min-height: 40px;
+        padding: 7px 11px;
+      }
+      .tts-select {
+        max-width: 100%;
+        min-height: 40px;
+      }
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+      .unit-footer-nav {
+        padding: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      #footerProgressText {
+        width: 100%;
+        text-align: center;
+        order: -1;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .speech-toolbar, .unit-footer-nav, .q-speak-btn, .para-speak-btn, .img-question-banner {
+        display: none !important;
+      }
+      .app-shell { display: block; }
+      .content-grid { display: block; }
+      .panel-card { box-shadow: none; border: none; padding: 0; margin-bottom: 20px; }
+      .reveal-box.visible { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">📖</div>
+      <div>
+        <div class="brand-title">8年級英文互動閱讀教學網頁</div>
+        <div class="brand-sub">Step Into Target Reading - Starter (Units 1–50 全冊順序版)</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="主要教學分頁">
+      <button class="tab-btn active" data-view="units">📖 單元互動教學 (1–50)</button>
+      <button class="tab-btn" data-view="strategies">🧠 閱讀策略大補帖</button>
+      <button class="tab-btn" data-view="tests">📝 複習測驗卷 (1–10回)</button>
+    </nav>
+
+    <div class="topbar-tools">
+      <button class="tool-chip" id="toggleSidebarBtn" title="收合/展開單元列表">☰ 單元目錄</button>
+      <button class="tool-chip" id="fontDownBtn" title="縮小字體">A-</button>
+      <button class="tool-chip" id="fontUpBtn" title="放大字體（適合投影）">A+</button>
+      <button class="tool-chip" id="shareUrlBtn" title="複製線上網址分享給手機或平板">🔗 分享網址</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: UNITS 1-50 TEACHING WORKSPACE -->
+  <div id="view-units" class="view-section active">
+    <div class="app-shell" id="appShell">
+      <!-- Sidebar Unit Selector -->
+      <aside class="sidebar" aria-label="單元順序清單">
+        <div class="sidebar-header">
+          <input type="search" id="unitSearch" class="search-box" placeholder="🔍 搜尋單元編號、標題或類別..." />
+          <div class="group-pills" id="groupPills">
+            <button class="group-pill active" data-range="all">全部 (50)</button>
+            <button class="group-pill" data-range="1-10">1–10</button>
+            <button class="group-pill" data-range="11-20">11–20</button>
+            <button class="group-pill" data-range="21-30">21–30</button>
+            <button class="group-pill" data-range="31-40">31–40</button>
+            <button class="group-pill" data-range="41-50">41–50</button>
+          </div>
+        </div>
+        <div class="unit-list" id="unitList"></div>
+      </aside>
+
+      <!-- Main Unit Workspace -->
+      <main class="main-area" id="mainArea">
+        <!-- Unit Header + Speech Bar -->
+        <section class="unit-header-card">
+          <div class="unit-header-top">
+            <div>
+              <div class="unit-badge-row">
+                <span class="badge-unit" id="hdrUnitNum">UNIT 1</span>
+                <span class="badge-cat" id="hdrUnitCat">Family Education</span>
+                <span class="badge-cat" id="hdrUnitProgress">進度：第 1 / 50 單元</span>
+              </div>
+              <h1 class="unit-main-title" id="hdrTitleEn">A Card for Dad</h1>
+              <p class="unit-sub-title" id="hdrTitleZh">給爸爸的一張卡片</p>
+            </div>
+
+            <div class="unit-nav-controls">
+              <button class="btn" id="prevUnitTopBtn">◀ 上一單元</button>
+              <select id="unitDropdown" class="unit-select" aria-label="快速跳轉單元"></select>
+              <button class="btn btn-primary" id="nextUnitTopBtn">下一單元 ▶</button>
+            </div>
+          </div>
+
+          <!-- TTS & Teaching Toolbar -->
+          <div class="speech-toolbar">
+            <div class="btn-group">
+              <button class="btn btn-teal" id="speakAllBtn">🔊 朗讀全文</button>
+              <button class="btn" id="pauseSpeechBtn" disabled>⏸️ 暫停</button>
+              <button class="btn" id="stopSpeechBtn" disabled>⏹️ 停止</button>
+              <select id="voiceSelect" class="tts-select" title="選擇英語發音語音"></select>
+              <select id="rateSelect" class="tts-select" style="width:auto;" title="調整朗讀語速">
+                <option value="0.75">0.75x 慢速帶讀</option>
+                <option value="0.9" selected>0.90x 清晰教學</option>
+                <option value="1.0">1.00x 標準語速</option>
+                <option value="1.15">1.15x 較快</option>
+              </select>
+              <span class="speaking-status" id="speakingStatus">🔈 正在朗讀中...</span>
+            </div>
+
+            <div class="btn-group">
+              <button class="btn" id="toggleZhBtn">🀄 顯示中文翻譯</button>
+              <button class="btn" id="toggleImgBtn">🖼️ 顯示課本原圖</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dual Column: Passage + Questions -->
+        <div class="content-grid" id="contentGrid">
+          <!-- Left Column: Reading Passage & Vocab & Original Images -->
+          <section class="panel-card" aria-label="課文內容">
+            <div class="panel-title-bar">
+              <h2 class="panel-heading">📄 課文閱讀 <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">（點擊每段左側 🔊 可分段朗讀）</span></h2>
+            </div>
+
+            <div id="paragraphsContainer"></div>
+
+            <div class="vocab-section" id="vocabSection">
+              <div class="vocab-label">📚 重點單字與片語（點擊單字可發音）：</div>
+              <div class="vocab-list" id="vocabList"></div>
+            </div>
+
+            <div class="book-images-box" id="bookImagesBox">
+              <div class="vocab-label">🖼️ 課本原頁掃描對照（點擊圖片可全螢幕放大投影）：</div>
+              <div class="book-images-grid" id="bookImagesGrid"></div>
+            </div>
+          </section>
+
+          <!-- Right Column: Interactive Questions -->
+          <section class="panel-card" aria-label="閱讀測驗與策略技巧">
+            <div class="panel-title-bar">
+              <h2 class="panel-heading">✍️ 閱讀理解與解題引導（共 5 題）</h2>
+              <div class="btn-group">
+                <button class="btn btn-sm btn-emerald" id="showAllAnswersBtn">👁️ 顯示全部答案</button>
+                <button class="btn btn-sm btn-indigo" id="showAllStrategiesBtn">🎯 展開全部策略</button>
+                <button class="btn btn-sm btn-amber" id="showAllSkillsBtn">💡 展開全部技巧</button>
+                <button class="btn btn-sm" id="resetUnitBtn">🔄 重置</button>
+              </div>
+            </div>
+
+            <div id="questionsContainer"></div>
+          </section>
+        </div>
+
+        <!-- Bottom Sequential Navigation -->
+        <div class="unit-footer-nav">
+          <button class="btn" id="prevUnitBottomBtn">◀ 上一單元</button>
+          <span style="font-size:0.9rem;color:var(--text-muted);font-weight:700;" id="footerProgressText">Unit 1 / 50</span>
+          <button class="btn btn-primary" id="nextUnitBottomBtn">下一單元 ▶</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- VIEW 2: READING STRATEGIES OVERVIEW -->
+  <div id="view-strategies" class="view-section">
+    <main class="main-area">
+      <div class="unit-header-card">
+        <div class="badge-row">
+          <span class="badge-unit">教師課前 / 考前導讀資源</span>
+        </div>
+        <h1 class="unit-main-title">🧠 英文閱讀核心策略總覽（Super Six & 考前大補帖）</h1>
+        <p class="unit-sub-title">整合教材卷首頁面（點擊任一張圖表可放大投影向全班講解）</p>
+      </div>
+
+      <div class="gallery-grid" id="strategiesGallery"></div>
+    </main>
+  </div>
+
+  <!-- VIEW 3: REVIEW TESTS 1-10 -->
+  <div id="view-tests" class="view-section">
+    <main class="main-area">
+      <div class="unit-header-card">
+        <div class="badge-row">
+          <span class="badge-unit">教用卷全收錄</span>
+        </div>
+        <h1 class="unit-main-title">📝 單元複習測驗卷（第 1–10 回教用本）</h1>
+        <p class="unit-sub-title">每 5 個單元附帶 1 回綜合測驗卷，教師可直接點選回次投影檢討。</p>
+        <div class="test-selector-bar" id="testSelectorBar"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title-bar">
+          <h2 class="panel-heading" id="activeTestTitle">第 1 回【測驗範圍 Units 1–5】</h2>
+          <button class="btn btn-primary" id="jumpToRangeBtn">📖 前往對應單元教學</button>
+        </div>
+        <div class="book-images-grid" id="testImagesGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal for Zooming Book Pages / Charts -->
+  <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="圖片放大檢視">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightboxCloseBtn" title="關閉 (Esc)">✕</button>
+      <img id="lightboxImg" src="" alt="課本原圖放大" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <!-- Load Unit Data Sequentially (Units 1 to 50) -->
+  <script src="data_units_1_15.js"></script>
+  <script src="data_units_16_30.js"></script>
+  <script src="data_units_31_40.js"></script>
+  <script src="data_units_41_50.js"></script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Combine all 50 units in strict order
+      const ALL_UNITS = []
+        .concat(window.UNITS_1_15 || [])
+        .concat(window.UNITS_16_30 || [])
+        .concat(window.UNITS_31_40 || [])
+        .concat(window.UNITS_41_50 || [])
+        .sort((a, b) => a.unit - b.unit);
+
+      // Strategy Overview Cards (from pages 1-7 & 9 of PDF)
+      const VERIFIED_STRATEGIES = [
+        {
+          title: "Super Six 核心策略與實踐全攻略",
+          desc: "整合 5W1H 任務導向閱讀、Super Six 核心策略、標點符號隱喻功能、作者立場與跨圖表資訊整合技巧。",
+          img: "images/Im6.jpg"
+        },
+        {
+          title: "英語閱讀策略考前大補帖（三階段十大策略）",
+          desc: "Before You Read（預測、略讀）→ While You Read（掃讀、連結、做筆記、監控提問、推論）→ After You Read（辨識主題、摘要、心智圖/時間軸/故事地圖）。",
+          img: "images/Im7.jpg"
+        },
+        {
+          title: "5W1H 任務導向閱讀圖解",
+          desc: "快速定位 Who（誰）、What（什麼）、When（何時）、Where（何地）、Why（為什麼）、How（如何）。",
+          img: "images/Im9.jpg"
+        },
+        {
+          title: "用筆閱讀 — 標註記號規範",
+          desc: "教導學生在課本上使用圈出重點、劃線不懂詞語、打「？」提問、寫「！」驚訝處、箭頭連結與條列編號。",
+          img: "images/Im1.jpg"
+        },
+        {
+          title: "Reading Strategies（六大閱讀策略）",
+          desc: "Predict（預測）、Visualize（圖像化）、Connect（連結）、Question（提問）、Clarify（釐清摘要）、Evaluate（評估判斷）。",
+          img: "images/Im2.jpg"
+        },
+        {
+          title: "Thick and Thin Questions（深層 vs 淺層提問）",
+          desc: "區分「Thin 細節型問題（Who/What/Where/When/Why/How 直接在文本找答案）」與「Thick 推論型問題（What if/Why did/How do you think 需結合證據思考）」。",
+          img: "images/Im3.jpg"
+        },
+        {
+          title: "Main Idea（文章主旨與支持細節）",
+          desc: "利用「Big Picture」概念抓住文章主要概念（Main Idea），並找出支持主旨的各項細節（Supporting Details）。",
+          img: "images/Im4.jpg"
+        },
+        {
+          title: "Summarize（文章摘要技巧：SWBST 法則）",
+          desc: "利用 Somebody – Wanted – But – So – Then 流程梳理開頭、經過與結局，以最精簡的文字重述故事重點。",
+          img: "images/Im5.jpg"
+        }
+      ];
+
+      // Review Tests 1-10 Mapping (verified from PDF)
+      const REVIEW_TESTS = [
+        { id: 1, label: "第 1 回 (Units 1–5)", startUnit: 1, imgs: ["images/Im14.jpg", "images/Im15.jpg"] },
+        { id: 2, label: "第 2 回 (Units 6–10)", startUnit: 6, imgs: ["images/Im21.jpg", "images/Im22.jpg"] },
+        { id: 3, label: "第 3 回 (Units 11–15)", startUnit: 11, imgs: ["images/Im28.jpg", "images/Im29.jpg"] },
+        { id: 4, label: "第 4 回 (Units 16–20)", startUnit: 16, imgs: ["images/Im35.jpg", "images/Im36.jpg"] },
+        { id: 5, label: "第 5 回 (Units 21–25)", startUnit: 21, imgs: ["images/Im42.jpg", "images/Im43.jpg"] },
+        { id: 6, label: "第 6 回 (Units 26–30)", startUnit: 26, imgs: ["images/Im49.jpg", "images/Im50.jpg"] },
+        { id: 7, label: "第 7 回 (Units 31–35)", startUnit: 31, imgs: ["images/Im61.jpg", "images/Im62.jpg"] },
+        { id: 8, label: "第 8 回 (Units 36–40)", startUnit: 36, imgs: ["images/Im73.jpg", "images/Im74.jpg"] },
+        { id: 9, label: "第 9 回 (Units 41–45)", startUnit: 41, imgs: ["images/Im85.jpg", "images/Im86.jpg"] },
+        { id: 10, label: "第 10 回 (Units 46–50)", startUnit: 46, imgs: ["images/Im97.jpg", "images/Im98.jpg"] }
+      ];
+
+      // Application State
+      const state = {
+        currentUnitIndex: 0,
+        activeView: "units",
+        activeTestIdx: 0,
+        rangeFilter: "all",
+        searchQuery: "",
+        showZh: false,
+        showImages: false,
+        fontScale: 1.12,
+        // Per-unit UI interaction state keyed by unit number
+        // { selected: { qId: 'A' }, showAnswer: { qId: bool }, showStrategy: { qId: bool }, showSkill: { qId: bool } }
+        unitStates: {},
+        speech: {
+          isSpeaking: false,
+          isPaused: false,
+          voices: [],
+          queue: [],
+          queueIndex: 0,
+          currentUtterance: null,
+          startTimer: null
+        }
+      };
+
+      // DOM References
+      const els = {
+        appShell: document.getElementById("appShell"),
+        toggleSidebarBtn: document.getElementById("toggleSidebarBtn"),
+        fontDownBtn: document.getElementById("fontDownBtn"),
+        fontUpBtn: document.getElementById("fontUpBtn"),
+        shareUrlBtn: document.getElementById("shareUrlBtn"),
+        unitSearch: document.getElementById("unitSearch"),
+        groupPills: document.getElementById("groupPills"),
+        unitList: document.getElementById("unitList"),
+        unitDropdown: document.getElementById("unitDropdown"),
+        hdrUnitNum: document.getElementById("hdrUnitNum"),
+        hdrUnitCat: document.getElementById("hdrUnitCat"),
+        hdrUnitProgress: document.getElementById("hdrUnitProgress"),
+        hdrTitleEn: document.getElementById("hdrTitleEn"),
+        hdrTitleZh: document.getElementById("hdrTitleZh"),
+        prevUnitTopBtn: document.getElementById("prevUnitTopBtn"),
+        nextUnitTopBtn: document.getElementById("nextUnitTopBtn"),
+        prevUnitBottomBtn: document.getElementById("prevUnitBottomBtn"),
+        nextUnitBottomBtn: document.getElementById("nextUnitBottomBtn"),
+        footerProgressText: document.getElementById("footerProgressText"),
+        speakAllBtn: document.getElementById("speakAllBtn"),
+        pauseSpeechBtn: document.getElementById("pauseSpeechBtn"),
+        stopSpeechBtn: document.getElementById("stopSpeechBtn"),
+        voiceSelect: document.getElementById("voiceSelect"),
+        rateSelect: document.getElementById("rateSelect"),
+        speakingStatus: document.getElementById("speakingStatus"),
+        toggleZhBtn: document.getElementById("toggleZhBtn"),
+        toggleImgBtn: document.getElementById("toggleImgBtn"),
+        paragraphsContainer: document.getElementById("paragraphsContainer"),
+        vocabList: document.getElementById("vocabList"),
+        bookImagesBox: document.getElementById("bookImagesBox"),
+        bookImagesGrid: document.getElementById("bookImagesGrid"),
+        questionsContainer: document.getElementById("questionsContainer"),
+        showAllAnswersBtn: document.getElementById("showAllAnswersBtn"),
+        showAllStrategiesBtn: document.getElementById("showAllStrategiesBtn"),
+        showAllSkillsBtn: document.getElementById("showAllSkillsBtn"),
+        resetUnitBtn: document.getElementById("resetUnitBtn"),
+        strategiesGallery: document.getElementById("strategiesGallery"),
+        testSelectorBar: document.getElementById("testSelectorBar"),
+        activeTestTitle: document.getElementById("activeTestTitle"),
+        jumpToRangeBtn: document.getElementById("jumpToRangeBtn"),
+        testImagesGrid: document.getElementById("testImagesGrid"),
+        lightboxModal: document.getElementById("lightboxModal"),
+        lightboxImg: document.getElementById("lightboxImg"),
+        lightboxCaption: document.getElementById("lightboxCaption"),
+        lightboxCloseBtn: document.getElementById("lightboxCloseBtn")
+      };
+
+      function getUnitState(unitNum) {
+        if (!state.unitStates[unitNum]) {
+          state.unitStates[unitNum] = {
+            selected: {},
+            showAnswer: {},
+            showStrategy: {},
+            showSkill: {}
+          };
+        }
+        return state.unitStates[unitNum];
+      }
+
+      // ================== SPEECH SYNTHESIS ENGINE ==================
+      function initSpeechVoices() {
+        if (!("speechSynthesis" in window)) {
+          els.speakAllBtn.disabled = true;
+          els.speakAllBtn.textContent = "⚠️ 瀏覽器不支援語音朗讀";
+          return;
+        }
+        function populateVoices() {
+          const allVoices = window.speechSynthesis.getVoices() || [];
+          const enVoices = allVoices.filter(v => /^en[-_]/i.test(v.lang));
+          const list = enVoices.length ? enVoices : allVoices;
+          // Prefer natural/Microsoft/Google US English voices first
+          list.sort((a, b) => {
+            const score = v => {
+              let s = 0;
+              if (/en[-_]US/i.test(v.lang)) s += 10;
+              if (/Natural|Aria|Jenny|Guy|Samantha|Daniel|Karen|Google US English/i.test(v.name)) s += 20;
+              return -s;
+            };
+            return score(a) - score(b);
+          });
+          state.speech.voices = list;
+          const prevVal = els.voiceSelect.value;
+          els.voiceSelect.innerHTML = "";
+          if (list.length === 0) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "系統預設英語語音";
+            els.voiceSelect.appendChild(opt);
+          } else {
+            list.forEach((v, idx) => {
+              const opt = document.createElement("option");
+              opt.value = String(idx);
+              opt.textContent = `${v.name.replace(/Microsoft |Google /g, "")} (${v.lang})`;
+              els.voiceSelect.appendChild(opt);
+            });
+            if (prevVal && Number(prevVal) < list.length) {
+              els.voiceSelect.value = prevVal;
+            }
+          }
+        }
+        populateVoices();
+        if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+          window.speechSynthesis.onvoiceschanged = populateVoices;
+        }
+      }
+
+      function cleanTextForSpeech(text) {
+        return String(text || "")
+          .replace(/\[[^\]]+\]/g, " ")
+          .replace(/→/g, " to ")
+          .replace(/\bNT\$/g, "N T dollars ")
+          .replace(/°C/g, " degrees Celsius ")
+          .replace(/（[^）]+）/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function stopSpeech() {
+        if (state.speech.startTimer) {
+          clearTimeout(state.speech.startTimer);
+          state.speech.startTimer = null;
+        }
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        state.speech.currentUtterance = null;
+        state.speech.isSpeaking = false;
+        state.speech.isPaused = false;
+        state.speech.queue = [];
+        state.speech.queueIndex = 0;
+        clearSpeakingHighlights();
+        updateSpeechControlsUI();
+      }
+
+      function clearSpeakingHighlights() {
+        document.querySelectorAll(".paragraph-block.speaking").forEach(el => el.classList.remove("speaking"));
+      }
+
+      function updateSpeechControlsUI(label) {
+        const active = state.speech.isSpeaking;
+        els.pauseSpeechBtn.disabled = !active;
+        els.stopSpeechBtn.disabled = !active;
+        els.pauseSpeechBtn.textContent = state.speech.isPaused ? "▶️ 繼續" : "⏸️ 暫停";
+        if (active) {
+          els.speakingStatus.classList.add("visible");
+          els.speakingStatus.textContent = state.speech.isPaused ? "⏸️ 已暫停" : (label || "🔈 正在朗讀中...");
+        } else {
+          els.speakingStatus.classList.remove("visible");
+        }
+      }
+
+      function speakQueue(items) {
+        if (!("speechSynthesis" in window)) {
+          alert("您的瀏覽器目前不支援 Web Speech 語音朗讀，建議使用新版 Edge、Chrome 或 Safari 開啟本網頁。");
+          return;
+        }
+        const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        stopSpeech();
+        if (!items || !items.length) return;
+
+        state.speech.queue = items;
+        state.speech.queueIndex = 0;
+        state.speech.isSpeaking = true;
+        state.speech.isPaused = false;
+
+        function playNext() {
+          if (!state.speech.isSpeaking || state.speech.queueIndex >= state.speech.queue.length) {
+            stopSpeech();
+            return;
+          }
+          const item = state.speech.queue[state.speech.queueIndex];
+          clearSpeakingHighlights();
+          if (item.paraIndex !== undefined) {
+            const pEl = document.querySelector(`.paragraph-block[data-para="${item.paraIndex}"]`);
+            if (pEl) {
+              pEl.classList.add("speaking");
+              pEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+          updateSpeechControlsUI(item.label || "🔈 正在朗讀中...");
+
+          const utter = new SpeechSynthesisUtterance(cleanTextForSpeech(item.text));
+          utter.lang = "en-US";
+          utter.rate = parseFloat(els.rateSelect.value) || 0.9;
+          const vIdx = els.voiceSelect.value;
+          if (vIdx !== "" && state.speech.voices[Number(vIdx)]) {
+            utter.voice = state.speech.voices[Number(vIdx)];
+            utter.lang = utter.voice.lang || "en-US";
+          }
+          state.speech.currentUtterance = utter;
+          utter.onend = () => {
+            if (!state.speech.isSpeaking) return;
+            state.speech.queueIndex += 1;
+            playNext();
+          };
+          utter.onerror = () => {
+            stopSpeech();
+          };
+          window.speechSynthesis.speak(utter);
+        }
+
+        if (wasBusy) {
+          state.speech.startTimer = setTimeout(() => {
+            state.speech.startTimer = null;
+            playNext();
+          }, 40);
+        } else {
+          playNext();
+        }
+      }
+
+      function speakCurrentPassage() {
+        const unit = ALL_UNITS[state.currentUnitIndex];
+        if (!unit) return;
+        const queue = [
+          { text: `Unit ${unit.unit}. ${unit.title}.`, label: `🔈 朗讀標題：${unit.title}` }
+        ];
+        unit.paragraphs.forEach((p, idx) => {
+          queue.push({
+            text: p.en,
+            paraIndex: idx,
+            label: `🔈 朗讀第 ${idx + 1} / ${unit.paragraphs.length} 段`
+          });
+        });
+        speakQueue(queue);
+      }
+
+      function speakParagraph(paraIdx) {
+        const unit = ALL_UNITS[state.currentUnitIndex];
+        if (!unit || !unit.paragraphs[paraIdx]) return;
+        speakQueue([{
+          text: unit.paragraphs[paraIdx].en,
+          paraIndex: paraIdx,
+          label: `🔈 朗讀第 ${paraIdx + 1} 段`
+        }]);
+      }
+
+      function speakQuestion(qIdx) {
+        const unit = ALL_UNITS[state.currentUnitIndex];
+        const q = unit && unit.questions[qIdx];
+        if (!q) return;
+        const queue = [
+          { text: `Question ${q.id}. ${q.stem}`, label: `🔈 朗讀第 ${q.id} 題` }
+        ];
+        if (!q.imageQuestion) {
+          ["A", "B", "C", "D"].forEach(letter => {
+            queue.push({
+              text: `${letter}. ${q.options[letter]}`,
+              label: `🔈 朗讀第 ${q.id} 題選項 (${letter})`
+            });
+          });
+        }
+        speakQueue(queue);
+      }
+
+      function speakTextOnce(text, label) {
+        speakQueue([{ text, label: label || "🔈 單字發音" }]);
+      }
+
+      // ================== RENDERING FUNCTIONS ==================
+      function renderSidebarAndDropdown() {
+        // Dropdown (always full 1-50 sequence)
+        els.unitDropdown.innerHTML = "";
+        ALL_UNITS.forEach((u, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `Unit ${u.unit}: ${u.title} (${u.titleZh})`;
+          els.unitDropdown.appendChild(opt);
+        });
+        els.unitDropdown.value = String(state.currentUnitIndex);
+
+        // Filtered Sidebar List
+        const q = state.searchQuery.trim().toLowerCase();
+        els.unitList.innerHTML = "";
+
+        let lastGroup = "";
+        ALL_UNITS.forEach((u, idx) => {
+          if (state.rangeFilter !== "all") {
+            const [minU, maxU] = state.rangeFilter.split("-").map(Number);
+            if (u.unit < minU || u.unit > maxU) return;
+          }
+          if (q) {
+            const hay = `${u.unit} unit ${u.unit} ${u.title} ${u.titleZh} ${u.category}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+
+          const gStart = Math.floor((u.unit - 1) / 5) * 5 + 1;
+          const gEnd = gStart + 4;
+          const groupLabel = `Units ${gStart}–${gEnd}`;
+          if (groupLabel !== lastGroup) {
+            const gt = document.createElement("div");
+            gt.className = "unit-group-title";
+            gt.textContent = groupLabel;
+            els.unitList.appendChild(gt);
+            lastGroup = groupLabel;
+          }
+
+          const uState = getUnitState(u.unit);
+          const answeredCount = Object.keys(uState.selected).length;
+
+          const btn = document.createElement("button");
+          btn.className = "unit-item";
+          if (idx === state.currentUnitIndex) btn.classList.add("active");
+          if (answeredCount === 5) btn.classList.add("completed");
+          btn.innerHTML = `
+            <span class="unit-num">${u.unit}</span>
+            <span class="unit-meta">
+              <div class="unit-title-en">${escapeHtml(u.title)}</div>
+              <div class="unit-title-zh">${escapeHtml(u.titleZh)}</div>
+            </span>
+          `;
+          btn.addEventListener("click", () => selectUnit(idx));
+          els.unitList.appendChild(btn);
+        });
+      }
+
+      function renderCurrentUnit() {
+        const unit = ALL_UNITS[state.currentUnitIndex];
+        if (!unit) return;
+        const uState = getUnitState(unit.unit);
+
+        // Header info
+        els.hdrUnitNum.textContent = `UNIT ${unit.unit}`;
+        els.hdrUnitCat.textContent = unit.category;
+        els.hdrUnitProgress.textContent = `單元順序：第 ${unit.unit} / ${ALL_UNITS.length} 單元`;
+        els.hdrTitleEn.textContent = unit.title;
+        els.hdrTitleZh.textContent = unit.titleZh;
+        els.footerProgressText.textContent = `Unit ${unit.unit} / ${ALL_UNITS.length} — ${unit.title}`;
+
+        const isFirst = state.currentUnitIndex === 0;
+        const isLast = state.currentUnitIndex === ALL_UNITS.length - 1;
+        els.prevUnitTopBtn.disabled = isFirst;
+        els.prevUnitBottomBtn.disabled = isFirst;
+        els.nextUnitTopBtn.disabled = isLast;
+        els.nextUnitBottomBtn.disabled = isLast;
+
+        els.unitDropdown.value = String(state.currentUnitIndex);
+
+        // Toggle buttons states
+        els.toggleZhBtn.classList.toggle("is-active", state.showZh);
+        els.toggleZhBtn.classList.toggle("btn-primary", state.showZh);
+        els.toggleZhBtn.textContent = state.showZh ? "🀄 隱藏中文翻譯" : "🀄 顯示中文翻譯";
+
+        els.toggleImgBtn.classList.toggle("is-active", state.showImages);
+        els.toggleImgBtn.classList.toggle("btn-primary", state.showImages);
+        els.toggleImgBtn.textContent = state.showImages ? "🖼️ 隱藏課本原圖" : "🖼️ 顯示課本原圖";
+
+        // Paragraphs
+        els.paragraphsContainer.innerHTML = "";
+        unit.paragraphs.forEach((p, pIdx) => {
+          const block = document.createElement("div");
+          block.className = "paragraph-block";
+          block.dataset.para = String(pIdx);
+          block.innerHTML = `
+            <div class="para-row">
+              <button class="para-speak-btn" title="朗讀本段課文" data-para="${pIdx}">🔊</button>
+              <div class="para-en">${escapeHtml(p.en)}</div>
+            </div>
+            <div class="para-zh ${state.showZh ? "visible" : ""}">${escapeHtml(p.zh)}</div>
+          `;
+          block.querySelector(".para-speak-btn").addEventListener("click", () => speakParagraph(pIdx));
+          els.paragraphsContainer.appendChild(block);
+        });
+
+        // Vocabulary
+        els.vocabList.innerHTML = "";
+        (unit.vocab || []).forEach(v => {
+          const chip = document.createElement("button");
+          chip.className = "vocab-chip";
+          chip.title = "點擊朗讀單字";
+          chip.innerHTML = `
+            <span>🔊</span>
+            <span class="vocab-word">${escapeHtml(v.word)}</span>
+            <span class="vocab-pos">${escapeHtml(v.pos)}</span>
+            <span class="vocab-zh">${escapeHtml(v.zh)}</span>
+          `;
+          chip.addEventListener("click", () => speakTextOnce(v.word.replace(/\([^)]*\)/g, ""), `🔊 發音：${v.word}`));
+          els.vocabList.appendChild(chip);
+        });
+
+        // Book Original Images
+        els.bookImagesBox.classList.toggle("visible", state.showImages);
+        els.bookImagesGrid.innerHTML = "";
+        (unit.images || []).forEach((src, i) => {
+          const wrap = document.createElement("div");
+          wrap.className = "book-thumb-wrap";
+          const pageLabel = unit.images.length > 1 ? (i === 0 ? "課文左頁" : "題目右頁") : "跨頁原圖";
+          wrap.innerHTML = `
+            <img src="${src}" alt="Unit ${unit.unit} ${pageLabel}" loading="lazy" />
+            <span class="zoom-hint">🔍 點擊放大（${pageLabel}）</span>
+          `;
+          wrap.addEventListener("click", () => openLightbox(src, `Unit ${unit.unit}: ${unit.title} — ${pageLabel}`));
+          els.bookImagesGrid.appendChild(wrap);
+        });
+
+        // Questions
+        renderQuestions(unit, uState);
+        updateBatchButtonsText(unit, uState);
+        renderSidebarAndDropdown();
+      }
+
+      function renderQuestions(unit, uState) {
+        els.questionsContainer.innerHTML = "";
+        unit.questions.forEach((q, qIdx) => {
+          const chosen = uState.selected[q.id];
+          const isAnsShown = !!uState.showAnswer[q.id];
+          const isStratShown = !!uState.showStrategy[q.id];
+          const isSkillShown = !!uState.showSkill[q.id];
+
+          const card = document.createElement("article");
+          card.className = "question-card";
+          if ((isAnsShown || chosen === q.answer) && chosen === q.answer) {
+            card.classList.add("answered-correct");
+          }
+
+          // Question Header + Speak Button
+          const hdr = document.createElement("div");
+          hdr.className = "q-header";
+          hdr.innerHTML = `
+            <div class="q-stem-wrap">
+              <p class="q-stem">${q.id}. ${escapeHtml(q.stem)}</p>
+              <div class="q-stem-zh ${state.showZh ? "visible" : ""}">${escapeHtml(q.stemZh || "")}</div>
+            </div>
+            <button class="q-speak-btn" title="朗讀本題題目與選項">🔊 朗讀題目</button>
+          `;
+          hdr.querySelector(".q-speak-btn").addEventListener("click", () => speakQuestion(qIdx));
+          card.appendChild(hdr);
+
+          // Picture Question shortcut if options are pictures in the book
+          if (q.imageQuestion && unit.images && unit.images.length) {
+            const qImgSrc = unit.images[unit.images.length - 1];
+            const imgBtn = document.createElement("button");
+            imgBtn.className = "img-question-banner";
+            imgBtn.textContent = "🖼️ 本題為看圖選答題 — 點此開啟課本題目原圖對照";
+            imgBtn.addEventListener("click", () => openLightbox(qImgSrc, `Unit ${unit.unit} 第 ${q.id} 題原圖`));
+            card.appendChild(imgBtn);
+          }
+
+          // Options
+          const optGrid = document.createElement("div");
+          optGrid.className = "options-grid";
+          ["A", "B", "C", "D"].forEach(letter => {
+            const optBtn = document.createElement("button");
+            optBtn.className = "option-btn";
+
+            if (isAnsShown) {
+              if (letter === q.answer) {
+                optBtn.classList.add("reveal-correct");
+              } else if (chosen === letter) {
+                optBtn.classList.add("reveal-wrong");
+              }
+            } else if (chosen) {
+              if (letter === chosen && chosen === q.answer) {
+                optBtn.classList.add("reveal-correct");
+              } else if (letter === chosen && chosen !== q.answer) {
+                optBtn.classList.add("reveal-wrong");
+              }
+            }
+
+            optBtn.innerHTML = `
+              <span class="opt-letter">${letter}</span>
+              <span>${escapeHtml(q.options[letter] || "")}</span>
+            `;
+            optBtn.addEventListener("click", () => {
+              uState.selected[q.id] = letter;
+              renderQuestions(unit, uState);
+              renderSidebarAndDropdown();
+            });
+            optGrid.appendChild(optBtn);
+          });
+          card.appendChild(optGrid);
+
+          // Per-question action buttons (Required: 顯示答案, 閱讀策略, 解題技巧)
+          const actions = document.createElement("div");
+          actions.className = "q-actions-bar";
+
+          const ansBtn = document.createElement("button");
+          ansBtn.className = `btn btn-sm btn-emerald ${isAnsShown ? "is-active" : ""}`;
+          ansBtn.textContent = isAnsShown ? "🙈 隱藏答案" : "👁️ 顯示答案";
+          ansBtn.addEventListener("click", () => {
+            uState.showAnswer[q.id] = !uState.showAnswer[q.id];
+            renderQuestions(unit, uState);
+            updateBatchButtonsText(unit, uState);
+          });
+
+          const stratBtn = document.createElement("button");
+          stratBtn.className = `btn btn-sm btn-indigo ${isStratShown ? "is-active" : ""}`;
+          stratBtn.textContent = isStratShown ? "🎯 隱藏閱讀策略" : "🎯 閱讀策略";
+          stratBtn.addEventListener("click", () => {
+            uState.showStrategy[q.id] = !uState.showStrategy[q.id];
+            renderQuestions(unit, uState);
+            updateBatchButtonsText(unit, uState);
+          });
+
+          const skillBtn = document.createElement("button");
+          skillBtn.className = `btn btn-sm btn-amber ${isSkillShown ? "is-active" : ""}`;
+          skillBtn.textContent = isSkillShown ? "💡 隱藏解題技巧" : "💡 解題技巧";
+          skillBtn.addEventListener("click", () => {
+            uState.showSkill[q.id] = !uState.showSkill[q.id];
+            renderQuestions(unit, uState);
+            updateBatchButtonsText(unit, uState);
+          });
+
+          const bothOpen = isStratShown && isSkillShown;
+          const allToggleBtn = document.createElement("button");
+          allToggleBtn.className = "btn btn-sm";
+          allToggleBtn.textContent = bothOpen ? "📁 收合策略與技巧" : "✨ 策略+技巧全開";
+          allToggleBtn.addEventListener("click", () => {
+            const target = !bothOpen;
+            uState.showStrategy[q.id] = target;
+            uState.showSkill[q.id] = target;
+            renderQuestions(unit, uState);
+            updateBatchButtonsText(unit, uState);
+          });
+
+          actions.append(ansBtn, stratBtn, skillBtn, allToggleBtn);
+          card.appendChild(actions);
+
+          // Answer Box
+          const ansBox = document.createElement("div");
+          ansBox.className = `reveal-box answer-box ${isAnsShown ? "visible" : ""}`;
+          ansBox.innerHTML = `<span class="box-tag">✅ 標準答案：(${q.answer})</span> ${escapeHtml(q.options[q.answer] || "")}`;
+          card.appendChild(ansBox);
+
+          // Strategy Box
+          const stratBox = document.createElement("div");
+          stratBox.className = `reveal-box strategy-box ${isStratShown ? "visible" : ""}`;
+          stratBox.innerHTML = `<span class="box-tag">🎯 閱讀策略：</span>${escapeHtml(q.strategy || "")}`;
+          card.appendChild(stratBox);
+
+          // Skill Box
+          const skillBox = document.createElement("div");
+          skillBox.className = `reveal-box skill-box ${isSkillShown ? "visible" : ""}`;
+          skillBox.innerHTML = `<span class="box-tag">💡 解題技巧：</span>${escapeHtml(q.skill || "")}`;
+          card.appendChild(skillBox);
+
+          els.questionsContainer.appendChild(card);
+        });
+      }
+
+      function updateBatchButtonsText(unit, uState) {
+        const allAns = unit.questions.every(q => !!uState.showAnswer[q.id]);
+        const allStrat = unit.questions.every(q => !!uState.showStrategy[q.id]);
+        const allSkill = unit.questions.every(q => !!uState.showSkill[q.id]);
+
+        els.showAllAnswersBtn.textContent = allAns ? "🙈 隱藏全部答案" : "👁️ 顯示全部答案";
+        els.showAllStrategiesBtn.textContent = allStrat ? "🎯 收合全部策略" : "🎯 展開全部策略";
+        els.showAllSkillsBtn.textContent = allSkill ? "💡 收合全部技巧" : "💡 展開全部技巧";
+      }
+
+      function selectUnit(index) {
+        if (index < 0 || index >= ALL_UNITS.length) return;
+        stopSpeech();
+        state.currentUnitIndex = index;
+        if (window.innerWidth <= 820) {
+          els.appShell.classList.add("sidebar-collapsed");
+        }
+        renderCurrentUnit();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // ================== VIEW 2: STRATEGIES GALLERY ==================
+      function renderStrategiesView() {
+        els.strategiesGallery.innerHTML = "";
+        VERIFIED_STRATEGIES.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "strategy-gallery-card";
+          card.innerHTML = `
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.desc)}</p>
+            <img src="${item.img}" alt="${escapeHtml(item.title)}" loading="lazy" />
+          `;
+          card.querySelector("img").addEventListener("click", () => openLightbox(item.img, item.title));
+          els.strategiesGallery.appendChild(card);
+        });
+      }
+
+      // ================== VIEW 3: REVIEW TESTS ==================
+      function renderReviewTestsView() {
+        els.testSelectorBar.innerHTML = "";
+        REVIEW_TESTS.forEach((t, idx) => {
+          const btn = document.createElement("button");
+          btn.className = `btn ${idx === state.activeTestIdx ? "btn-primary" : ""}`;
+          btn.textContent = t.label;
+          btn.addEventListener("click", () => {
+            state.activeTestIdx = idx;
+            renderReviewTestsView();
+          });
+          els.testSelectorBar.appendChild(btn);
+        });
+
+        const cur = REVIEW_TESTS[state.activeTestIdx];
+        els.activeTestTitle.textContent = `📝 ${cur.label} 教用測驗卷`;
+        els.testImagesGrid.innerHTML = "";
+        cur.imgs.forEach((src, i) => {
+          const wrap = document.createElement("div");
+          wrap.className = "book-thumb-wrap";
+          wrap.innerHTML = `
+            <img src="${src}" alt="${cur.label} 第 ${i + 1} 頁" loading="lazy" />
+            <span class="zoom-hint">🔍 點擊放大投影</span>
+          `;
+          wrap.addEventListener("click", () => openLightbox(src, `${cur.label} — 第 ${i + 1} 頁`));
+          els.testImagesGrid.appendChild(wrap);
+        });
+      }
+
+      // ================== LIGHTBOX ==================
+      function openLightbox(src, caption) {
+        els.lightboxImg.src = src;
+        els.lightboxCaption.textContent = caption || "";
+        els.lightboxModal.classList.add("open");
+      }
+
+      function closeLightbox() {
+        els.lightboxModal.classList.remove("open");
+      }
+
+      function switchMainView(viewName) {
+        stopSpeech();
+        state.activeView = viewName;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.view === viewName);
+        });
+        document.querySelectorAll(".view-section").forEach(v => {
+          v.classList.toggle("active", v.id === `view-${viewName}`);
+        });
+        els.toggleSidebarBtn.style.display = viewName === "units" ? "" : "none";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // ================== EVENT BINDINGS ==================
+      function bindEvents() {
+        // View Tabs
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => switchMainView(btn.dataset.view));
+        });
+
+        // Sidebar collapse & search & filter pills
+        els.toggleSidebarBtn.addEventListener("click", () => {
+          els.appShell.classList.toggle("sidebar-collapsed");
+        });
+
+        els.unitSearch.addEventListener("input", e => {
+          state.searchQuery = e.target.value;
+          renderSidebarAndDropdown();
+        });
+
+        els.groupPills.querySelectorAll(".group-pill").forEach(pill => {
+          pill.addEventListener("click", () => {
+            els.groupPills.querySelectorAll(".group-pill").forEach(p => p.classList.remove("active"));
+            pill.classList.add("active");
+            state.rangeFilter = pill.dataset.range;
+            renderSidebarAndDropdown();
+          });
+        });
+
+        // Font Resize
+        els.fontDownBtn.addEventListener("click", () => {
+          state.fontScale = Math.max(0.9, +(state.fontScale - 0.08).toFixed(2));
+          document.documentElement.style.setProperty("--reading-font-size", `${state.fontScale}rem`);
+        });
+        els.fontUpBtn.addEventListener("click", () => {
+          state.fontScale = Math.min(1.55, +(state.fontScale + 0.08).toFixed(2));
+          document.documentElement.style.setProperty("--reading-font-size", `${state.fontScale}rem`);
+        });
+
+        els.shareUrlBtn.addEventListener("click", async () => {
+          const shareUrl = window.location.protocol === "file:"
+            ? "https://yangjingyu2024.github.io/grade8-english-reading/"
+            : window.location.href;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(shareUrl);
+              const orig = els.shareUrlBtn.textContent;
+              els.shareUrlBtn.textContent = "✅ 已複製網址";
+              setTimeout(() => { els.shareUrlBtn.textContent = orig; }, 2200);
+            } else {
+              window.prompt("請複製以下線上教學網址分享給手機、平板或電腦：", shareUrl);
+            }
+          } catch (_) {
+            window.prompt("請複製以下線上教學網址分享給手機、平板或電腦：", shareUrl);
+          }
+        });
+
+        // Sequential Unit Navigation
+        els.unitDropdown.addEventListener("change", e => selectUnit(Number(e.target.value)));
+        els.prevUnitTopBtn.addEventListener("click", () => selectUnit(state.currentUnitIndex - 1));
+        els.prevUnitBottomBtn.addEventListener("click", () => selectUnit(state.currentUnitIndex - 1));
+        els.nextUnitTopBtn.addEventListener("click", () => selectUnit(state.currentUnitIndex + 1));
+        els.nextUnitBottomBtn.addEventListener("click", () => selectUnit(state.currentUnitIndex + 1));
+
+        // TTS Controls
+        els.speakAllBtn.addEventListener("click", speakCurrentPassage);
+        els.pauseSpeechBtn.addEventListener("click", () => {
+          if (!("speechSynthesis" in window) || !state.speech.isSpeaking) return;
+          if (state.speech.isPaused) {
+            window.speechSynthesis.resume();
+            state.speech.isPaused = false;
+          } else {
+            window.speechSynthesis.pause();
+            state.speech.isPaused = true;
+          }
+          updateSpeechControlsUI();
+        });
+        els.stopSpeechBtn.addEventListener("click", stopSpeech);
+
+        // Translation & Original Book Image toggles
+        els.toggleZhBtn.addEventListener("click", () => {
+          state.showZh = !state.showZh;
+          renderCurrentUnit();
+        });
+        els.toggleImgBtn.addEventListener("click", () => {
+          state.showImages = !state.showImages;
+          renderCurrentUnit();
+        });
+
+        // Question Batch Action Toggles
+        els.showAllAnswersBtn.addEventListener("click", () => {
+          const unit = ALL_UNITS[state.currentUnitIndex];
+          const uState = getUnitState(unit.unit);
+          const allShown = unit.questions.every(q => !!uState.showAnswer[q.id]);
+          unit.questions.forEach(q => { uState.showAnswer[q.id] = !allShown; });
+          renderQuestions(unit, uState);
+          updateBatchButtonsText(unit, uState);
+        });
+
+        els.showAllStrategiesBtn.addEventListener("click", () => {
+          const unit = ALL_UNITS[state.currentUnitIndex];
+          const uState = getUnitState(unit.unit);
+          const allShown = unit.questions.every(q => !!uState.showStrategy[q.id]);
+          unit.questions.forEach(q => { uState.showStrategy[q.id] = !allShown; });
+          renderQuestions(unit, uState);
+          updateBatchButtonsText(unit, uState);
+        });
+
+        els.showAllSkillsBtn.addEventListener("click", () => {
+          const unit = ALL_UNITS[state.currentUnitIndex];
+          const uState = getUnitState(unit.unit);
+          const allShown = unit.questions.every(q => !!uState.showSkill[q.id]);
+          unit.questions.forEach(q => { uState.showSkill[q.id] = !allShown; });
+          renderQuestions(unit, uState);
+          updateBatchButtonsText(unit, uState);
+        });
+
+        els.resetUnitBtn.addEventListener("click", () => {
+          const unit = ALL_UNITS[state.currentUnitIndex];
+          state.unitStates[unit.unit] = { selected: {}, showAnswer: {}, showStrategy: {}, showSkill: {} };
+          renderCurrentUnit();
+        });
+
+        // Jump from Review Test back to its first unit
+        els.jumpToRangeBtn.addEventListener("click", () => {
+          const cur = REVIEW_TESTS[state.activeTestIdx];
+          const idx = ALL_UNITS.findIndex(u => u.unit === cur.startUnit);
+          switchMainView("units");
+          if (idx >= 0) selectUnit(idx);
+        });
+
+        // Lightbox close
+        els.lightboxCloseBtn.addEventListener("click", closeLightbox);
+        els.lightboxModal.addEventListener("click", e => {
+          if (e.target === els.lightboxModal) closeLightbox();
+        });
+
+        // Keyboard shortcuts (ArrowLeft / ArrowRight for Units, Esc for Lightbox)
+        document.addEventListener("keydown", e => {
+          if (e.key === "Escape") {
+            closeLightbox();
+            return;
+          }
+          if (state.activeView !== "units") return;
+          if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+          if (e.key === "ArrowLeft") selectUnit(state.currentUnitIndex - 1);
+          if (e.key === "ArrowRight") selectUnit(state.currentUnitIndex + 1);
+        });
+      }
+
+      // Initialize App
+      if (window.innerWidth <= 820) {
+        els.appShell.classList.add("sidebar-collapsed");
+      }
+      initSpeechVoices();
+      bindEvents();
+      renderStrategiesView();
+      renderReviewTestsView();
+      renderCurrentUnit();
+    })();
+  </script>
+</body>
+</html>
